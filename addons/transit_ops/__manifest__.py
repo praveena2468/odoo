@@ -12,6 +12,7 @@
         'views/fuel_views.xml',
         'views/expense_views.xml',
         'views/dashboard_views.xml',
+        'views/trip_views.xml',
     ],
     'installable': True,
     'application': True,
