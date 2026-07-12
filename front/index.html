@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FleetOptix - Intelligent Fleet Analytics Dashboard</title>
+  <meta name="description" content="Manage and monitor active vehicles, trips, fuel usage, drivers on duty, and operational fleet efficiency in real-time.">
+  
+  <!-- Google Fonts: Outfit (headings) and Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+  
+  <!-- Dashboard Container -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i data-lucide="shield-check" class="brand-icon"></i>
+        </div>
+        <span class="brand-name">FleetOptix</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="active">
+            <a href="#" id="nav-dashboard">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-vehicles">
+              <i data-lucide="truck"></i>
+              <span>Vehicles</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-trips">
+              <i data-lucide="navigation"></i>
+              <span>Trips</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-drivers">
+              <i data-lucide="users"></i>
+              <span>Drivers</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-analytics">
+              <i data-lucide="bar-chart-3"></i>
+              <span>Analytics</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-settings">
+              <i data-lucide="settings"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      
+      <!-- Sidebar Footer (User info & Theme toggle) -->
+      <div class="sidebar-footer">
+        <div class="theme-toggle-container">
+          <span class="theme-label">Dark Mode</span>
+          <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle light/dark theme">
+            <div class="toggle-slider"></div>
+          </button>
+        </div>
+        <div class="user-profile-summary">
+          <div class="profile-avatar">
+            <span>JD</span>
+          </div>
+          <div class="profile-info">
+            <p class="profile-name">John Doe</p>
+            <p class="profile-role">Fleet Director</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Content Area -->
+    <div class="main-layout">
+      
+      <!-- Top Navigation/Header -->
+      <header class="header">
+        <div class="header-left">
+          <button class="menu-toggle-btn" id="menu-toggle" aria-label="Toggle Navigation Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="header-title-area">
+            <h1>Fleet Operations</h1>
+            <p class="header-subtitle">Real-time status overview & telemetry insights</p>
+          </div>
+        </div>
+        
+        <div class="header-right">
+          <!-- Search Bar -->
+          <div class="search-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="global-search" placeholder="Search vehicles, trips, drivers..." aria-label="Search">
+          </div>
+          
+          <!-- Quick Action Buttons -->
+          <button class="action-btn-primary" id="open-dispatch-modal" aria-label="Dispatch New Vehicle">
+            <i data-lucide="plus-circle"></i>
+            <span>New Dispatch</span>
+          </button>
+          
+          <!-- Alerts Icon -->
+          <button class="icon-btn-badge" id="toggle-alerts-panel" aria-label="Show Alerts Panel">
+            <i data-lucide="bell"></i>
+            <span class="badge" id="alerts-badge">3</span>
+          </button>
+        </div>
+      </header>
+      
+      <!-- Main Content Container -->
+      <main class="content-body">
+        
+        <!-- Controls & Filters Section -->
+        <section class="filters-bar">
+          <div class="filter-group">
+            <label for="filter-timeframe" class="filter-label">Timeframe:</label>
+            <div class="custom-select-wrapper">
+              <select id="filter-timeframe" class="filter-select">
+                <option value="7d">Last 7 Days</option>
+                <option value="30d" selected>Last 30 Days</option>
+                <option value="12m">Last 12 Months</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="filter-group">
+            <label for="filter-fleet" class="filter-label">Fleet Sector:</label>
+            <div class="custom-select-wrapper">
+              <select id="filter-fleet" class="filter-select">
+                <option value="all" selected>All Vehicles</option>
+                <option value="heavy">Heavy Duty Trucks</option>
+                <option value="delivery">Delivery Vans</option>
+                <option value="ev">Electric Fleet</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="refresh-indicator">
+            <i data-lucide="refresh-cw" class="refresh-icon" id="manual-refresh"></i>
+            <span id="last-updated-time">Updated just now</span>
+          </div>
+        </section>
+        
+        <!-- KPI Cards Grid (6 cards required) -->
+        <section class="kpi-grid" aria-label="Key Performance Indicators">
+          
+          <!-- 1. Active Vehicles -->
+          <div class="kpi-card" id="kpi-active-vehicles">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Active Vehicles</span>
+              <div class="kpi-icon-box accent-cyan">
+                <i data-lucide="truck"></i>
+              </div>
+            </div>
+            <div class="kpi-card-body">
+              <div class="kpi-value-row">
+                <h2 class="kpi-value" id="val-active-vehicles">--</h2>
+                <span class="kpi-trend trend-up" id="trend-active-vehicles">+4.2%</span>
+              </div>
+              <div class="kpi-footer-progress">
+                <div class="progress-track">
+                  <div class="progress-bar bg-cyan" id="progress-active-vehicles" style="width: 0%"></div>
+                </div>
+                <span class="kpi-footer-subtext" id="sub-active-vehicles">-- of -- in service</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 2. Available Vehicles -->
+          <div class="kpi-card" id="kpi-available-vehicles">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Available Vehicles</span>
+              <div class="kpi-icon-box accent-emerald">
+                <i data-lucide="check-circle2"></i>
+              </div>
+            </div>
+            <div class="kpi-card-body">
+              <div class="kpi-value-row">
+                <h2 class="kpi-value" id="val-available-vehicles">--</h2>
+                <span class="kpi-trend trend-neutral" id="trend-available-vehicles">Stable</span>
+              </div>
+              <div class="kpi-footer-progress">
+                <div class="progress-track">
+                  <div class="progress-bar bg-emerald" id="progress-available-vehicles" style="width: 0%"></div>
+                </div>
+                <span class="kpi-footer-subtext" id="sub-available-vehicles">Ready to dispatch</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 3. Vehicles in Maintenance -->
+          <div class="kpi-card" id="kpi-maintenance-vehicles">
+            <div class="kpi-card-header">
+              <span class="kpi-title">In Maintenance</span>
+              <div class="kpi-icon-box accent-amber">
+                <i data-lucide="wrench"></i>
+              </div>
+            </div>
+            <div class="kpi-card-body">
+              <div class="kpi-value-row">
+                <h2 class="kpi-value" id="val-maintenance-vehicles">--</h2>
+                <span class="kpi-trend trend-down" id="trend-maintenance-vehicles">-1.5%</span>
+              </div>
+              <div class="kpi-footer-progress">
+                <div class="progress-track">
+                  <div class="progress-bar bg-amber" id="progress-maintenance-vehicles" style="width: 0%"></div>
+                </div>
+                <span class="kpi-footer-subtext" id="sub-maintenance-vehicles">Scheduled repairs active</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 4. Active Trips -->
+          <div class="kpi-card" id="kpi-active-trips">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Active Trips</span>
+              <div class="kpi-icon-box accent-violet">
+                <i data-lucide="map-pin"></i>
+              </div>
+            </div>
+            <div class="kpi-card-body">
+              <div class="kpi-value-row">
+                <h2 class="kpi-value" id="val-active-trips">--</h2>
+                <span class="kpi-trend trend-up" id="trend-active-trips">+8.7%</span>
+              </div>
+              <div class="kpi-footer-progress">
+                <div class="progress-track">
+                  <div class="progress-bar bg-violet" id="progress-active-trips" style="width: 0%"></div>
+                </div>
+                <span class="kpi-footer-subtext" id="sub-active-trips">Deliveries en route</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 5. Drivers on Duty -->
+          <div class="kpi-card" id="kpi-drivers-duty">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Drivers on Duty</span>
+              <div class="kpi-icon-box accent-sky">
+                <i data-lucide="users-round"></i>
+              </div>
+            </div>
+            <div class="kpi-card-body">
+              <div class="kpi-value-row">
+                <h2 class="kpi-value" id="val-drivers-duty">--</h2>
+                <span class="kpi-trend trend-up" id="trend-drivers-duty">+3 on shift</span>
+              </div>
+              <div class="kpi-footer-progress">
+                <div class="progress-track">
+                  <div class="progress-bar bg-sky" id="progress-drivers-duty" style="width: 0%"></div>
+                </div>
+                <span class="kpi-footer-subtext" id="sub-drivers-duty">--% active roster utilization</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 6. Fleet Utilization -->
+          <div class="kpi-card" id="kpi-utilization">
+            <div class="kpi-card-header">
+              <span class="kpi-title">Fleet Utilization</span>
+              <div class="kpi-icon-box accent-rose">
+                <i data-lucide="activity"></i>
+              </div>
+            </div>
+            <div class="kpi-card-body">
+              <div class="kpi-value-row">
+                <h2 class="kpi-value" id="val-utilization">--%</h2>
+                <span class="kpi-trend trend-up" id="trend-utilization">+1.8%</span>
+              </div>
+              <div class="kpi-footer-progress">
+                <div class="progress-track">
+                  <div class="progress-bar bg-rose" id="progress-utilization" style="width: 0%"></div>
+                </div>
+                <span class="kpi-footer-subtext" id="sub-utilization">Calculated based on engine hours</span>
+              </div>
+            </div>
+          </div>
+          
+        </section>
+        
+        <!-- Charts Grid (Fuel Usage & Operational Cost) -->
+        <section class="charts-grid" aria-label="Operational Analytics Charts">
+          <!-- Fuel Usage Chart Container -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Fuel Consumption Trend</h3>
+                <p class="chart-subtitle">Gallons consumed across the fleet</p>
+              </div>
+              <div class="chart-actions">
+                <span class="badge badge-accent-cyan" id="fuel-average-val">Avg: -- gal/day</span>
+              </div>
+            </div>
+            <div class="chart-body-container">
+              <canvas id="fuelUsageChart"></canvas>
+            </div>
+          </div>
+          
+          <!-- Operational Cost Chart Container -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3>Operational Cost Structure</h3>
+                <p class="chart-subtitle">Breakdown of operational expenditures ($)</p>
+              </div>
+              <div class="chart-actions">
+                <span class="badge badge-accent-rose" id="cost-total-val">Total: $--</span>
+              </div>
+            </div>
+            <div class="chart-body-container">
+              <canvas id="operationalCostChart"></canvas>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Detailed Analytics / Recent Events Row -->
+        <section class="details-row">
+          
+          <!-- Left: Recent/Active Trips List -->
+          <div class="details-card main-details">
+            <div class="details-card-header">
+              <h3>Active Fleet Deployments</h3>
+              <div class="header-search-filter">
+                <input type="text" id="trip-search" class="table-search" placeholder="Filter deployments..." aria-label="Filter deployments">
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table" id="trips-table">
+                <thead>
+                  <tr>
+                    <th>Trip ID</th>
+                    <th>Vehicle</th>
+                    <th>Driver</th>
+                    <th>Destination</th>
+                    <th>Status</th>
+                    <th>Fuel Level</th>
+                  </tr>
+                </thead>
+                <tbody id="trips-table-body">
+                  <!-- Dynamically populated via app.js -->
+                  <tr>
+                    <td colspan="6" class="table-loading">Loading deployments...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          
+          <!-- Right: Live Alert Logs Stream -->
+          <div class="details-card side-details">
+            <div class="details-card-header">
+              <h3>Critical Alerts & Operations Logs</h3>
+              <button class="clear-btn" id="clear-alerts">Clear All</button>
+            </div>
+            <div class="alerts-log-container" id="alerts-log-list">
+              <!-- Dynamically populated via app.js -->
+            </div>
+          </div>
+          
+        </section>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- slide-over Alerts Center Panel -->
+  <div class="slideover-overlay" id="alerts-slideover">
+    <div class="slideover-content">
+      <div class="slideover-header">
+        <h2>Operations Alert Hub</h2>
+        <button class="close-btn" id="close-alerts-panel" aria-label="Close Alerts Center">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="slideover-body" id="slideover-alerts-list">
+        <!-- Replicated detailed list of alerts -->
+      </div>
+    </div>
+  </div>
+  
+  <!-- Dispatch New Vehicle Modal -->
+  <div class="modal-overlay" id="dispatch-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Create New Fleet Dispatch</h3>
+        <button class="close-btn" id="close-dispatch-modal" aria-label="Close Modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="dispatch-form" class="modal-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="dispatch-vehicle">Select Vehicle</label>
+            <select id="dispatch-vehicle" required>
+              <option value="" disabled selected>Select an available vehicle...</option>
+              <!-- Populate dynamically with available vehicles -->
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="dispatch-driver">Assign Driver</label>
+            <select id="dispatch-driver" required>
+              <option value="" disabled selected>Select driver on duty...</option>
+              <!-- Populate dynamically with available drivers -->
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="dispatch-destination">Destination / Route</label>
+            <input type="text" id="dispatch-destination" placeholder="e.g. Chicago Hub, Dock 4" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="dispatch-load">Cargo Load Type</label>
+            <select id="dispatch-load" required>
+              <option value="Standard Cargo">Standard Cargo</option>
+              <option value="Perishable Liquids">Perishable Liquids</option>
+              <option value="Electronics Express">Electronics Express</option>
+              <option value="Eco-Cycle Delivery">Eco-Cycle Delivery</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-dispatch">Cancel</button>
+          <button type="submit" class="btn-primary">Confirm Dispatch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
