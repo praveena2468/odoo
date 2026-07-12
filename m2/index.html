@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Fleet - Vehicle & Driver Management</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chart.js for beautiful visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <h2>Apex Fleet</h2>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" data-target="dashboard-view" id="nav-dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </li>
+          <li class="nav-item" data-target="vehicles-view" id="nav-vehicles">
+            <i data-lucide="truck"></i>
+            <span>Vehicles</span>
+          </li>
+          <li class="nav-item" data-target="drivers-view" id="nav-drivers">
+            <i data-lucide="users"></i>
+            <span>Drivers</span>
+          </li>
+        </ul>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+          <span>Theme Toggle</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Header -->
+      <header class="main-header">
+        <div class="header-left">
+          <h1 id="page-title">Dashboard Overview</h1>
+        </div>
+        <div class="header-right">
+          <div class="header-time" id="header-time">July 12, 2026</div>
+          <div class="user-profile">
+            <div class="user-avatar">AD</div>
+            <div class="user-info">
+              <span class="user-name">Admin Dashboard</span>
+              <span class="user-role">Fleet Manager</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dynamic Views -->
+      <div class="view-container">
+        
+        <!-- DASHBOARD VIEW -->
+        <section id="dashboard-view" class="view-pane active">
+          <!-- Stats Summary Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon vehicle-icon">
+                <i data-lucide="truck"></i>
+              </div>
+              <div class="stat-details">
+                <h3>Total Vehicles</h3>
+                <span class="stat-value" id="stat-total-vehicles">0</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon active-icon">
+                <i data-lucide="activity"></i>
+              </div>
+              <div class="stat-details">
+                <h3>Active Vehicles</h3>
+                <span class="stat-value" id="stat-active-vehicles">0</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon driver-icon">
+                <i data-lucide="users"></i>
+              </div>
+              <div class="stat-details">
+                <h3>Total Drivers</h3>
+                <span class="stat-value" id="stat-total-drivers">0</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon safety-icon">
+                <i data-lucide="award"></i>
+              </div>
+              <div class="stat-details">
+                <h3>Avg Safety Score</h3>
+                <span class="stat-value" id="stat-avg-safety">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Area -->
+          <div class="dashboard-charts">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3>Vehicle Fleet Status</h3>
+              </div>
+              <div class="chart-body">
+                <canvas id="vehicleStatusChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3>Driver Safety Scores</h3>
+              </div>
+              <div class="chart-body">
+                <canvas id="driverSafetyChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Summary Panels -->
+          <div class="dashboard-details-grid">
+            <div class="summary-list-card">
+              <h3>Maintenance Alerts</h3>
+              <div class="list-wrapper" id="maintenance-alerts-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+            <div class="summary-list-card">
+              <h3>Near License Expiry</h3>
+              <div class="list-wrapper" id="license-expiry-list">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VEHICLES VIEW -->
+        <section id="vehicles-view" class="view-pane">
+          <div class="pane-controls">
+            <div class="controls-left">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="vehicle-search" placeholder="Search Registration / Model...">
+              </div>
+              <div class="filter-group">
+                <select id="vehicle-filter-type" class="filter-select">
+                  <option value="">All Types</option>
+                  <option value="Sedan">Sedan</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Van">Van</option>
+                  <option value="Truck">Truck</option>
+                  <option value="Heavy Truck">Heavy Truck</option>
+                </select>
+                <select id="vehicle-filter-status" class="filter-select">
+                  <option value="">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="In Maintenance">In Maintenance</option>
+                  <option value="Out of Service">Out of Service</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-add-vehicle">
+              <i data-lucide="plus"></i> Add Vehicle
+            </button>
+          </div>
+
+          <!-- Vehicles Table -->
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="registrationNumber">Reg Number <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="model">Model <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="type">Type <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="capacity">Capacity <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="odometer">Odometer <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="status">Status <i data-lucide="chevrons-up-down"></i></th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vehicles-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+            <div class="empty-state hidden" id="vehicles-empty">
+              <i data-lucide="inbox"></i>
+              <p>No vehicles found. Try resetting filters or adding one.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- DRIVERS VIEW -->
+        <section id="drivers-view" class="view-pane">
+          <div class="pane-controls">
+            <div class="controls-left">
+              <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="driver-search" placeholder="Search Name / License...">
+              </div>
+              <div class="filter-group">
+                <select id="driver-filter-status" class="filter-select">
+                  <option value="">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Off Duty">Off Duty</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+                <select id="driver-filter-score" class="filter-select">
+                  <option value="">All Safety Scores</option>
+                  <option value="excellent">Excellent (90-100)</option>
+                  <option value="good">Good (75-89)</option>
+                  <option value="risk">Needs Attention (<75)</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btn-add-driver">
+              <i data-lucide="plus"></i> Add Driver
+            </button>
+          </div>
+
+          <!-- Drivers Table -->
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="name">Name <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="licenseNumber">License <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="expiryDate">Expiry Date <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="safetyScore">Safety Score <i data-lucide="chevrons-up-down"></i></th>
+                  <th class="sortable" data-sort="status">Status <i data-lucide="chevrons-up-down"></i></th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="drivers-table-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+            <div class="empty-state hidden" id="drivers-empty">
+              <i data-lucide="inbox"></i>
+              <p>No drivers found. Try resetting filters or adding one.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODALS & DIALOGS ================= -->
+
+  <!-- Vehicle Add/Edit Modal -->
+  <div class="modal-overlay" id="vehicle-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="vehicle-modal-title">Add Vehicle</h2>
+        <button class="close-modal" id="close-vehicle-modal">&times;</button>
+      </div>
+      <form id="vehicle-form" novalidate>
+        <input type="hidden" id="vehicle-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="v-reg">Registration Number <span class="required">*</span></label>
+            <input type="text" id="v-reg" placeholder="e.g., TX-781-PQ" required>
+            <div class="error-msg" id="err-v-reg">Registration number is required.</div>
+          </div>
+          <div class="form-group">
+            <label for="v-model">Model <span class="required">*</span></label>
+            <input type="text" id="v-model" placeholder="e.g., Ford Transit" required>
+            <div class="error-msg" id="err-v-model">Model is required.</div>
+          </div>
+          <div class="form-group">
+            <label for="v-type">Type <span class="required">*</span></label>
+            <select id="v-type" required>
+              <option value="" disabled selected>Select Type</option>
+              <option value="Sedan">Sedan</option>
+              <option value="SUV">SUV</option>
+              <option value="Van">Van</option>
+              <option value="Truck">Truck</option>
+              <option value="Heavy Truck">Heavy Truck</option>
+            </select>
+            <div class="error-msg" id="err-v-type">Type is required.</div>
+          </div>
+          <div class="form-group">
+            <label for="v-capacity">Capacity <span class="required">*</span></label>
+            <input type="text" id="v-capacity" placeholder="e.g., 3,500 lbs or 5 Seats" required>
+            <div class="error-msg" id="err-v-capacity">Capacity is required.</div>
+          </div>
+          <div class="form-group">
+            <label for="v-odometer">Odometer (km) <span class="required">*</span></label>
+            <input type="number" id="v-odometer" placeholder="e.g., 42350" min="0" required>
+            <div class="error-msg" id="err-v-odometer">Please enter a valid non-negative odometer value.</div>
+          </div>
+          <div class="form-group">
+            <label for="v-status">Status <span class="required">*</span></label>
+            <select id="v-status" required>
+              <option value="Active">Active</option>
+              <option value="In Maintenance">In Maintenance</option>
+              <option value="Out of Service">Out of Service</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-vehicle">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-vehicle">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Driver Add/Edit Modal -->
+  <div class="modal-overlay" id="driver-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="driver-modal-title">Add Driver</h2>
+        <button class="close-modal" id="close-driver-modal">&times;</button>
+      </div>
+      <form id="driver-form" novalidate>
+        <input type="hidden" id="driver-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="d-name">Driver Name <span class="required">*</span></label>
+            <input type="text" id="d-name" placeholder="e.g., Alexander Wright" required>
+            <div class="error-msg" id="err-d-name">Name is required.</div>
+          </div>
+          <div class="form-group">
+            <label for="d-license">License Number <span class="required">*</span></label>
+            <input type="text" id="d-license" placeholder="e.g., DL-9948271" required>
+            <div class="error-msg" id="err-d-license">License number is required.</div>
+          </div>
+          <div class="form-group">
+            <label for="d-expiry">Expiry Date <span class="required">*</span></label>
+            <input type="date" id="d-expiry" required>
+            <div class="error-msg" id="err-d-expiry">A valid expiry date is required.</div>
+          </div>
+          <div class="form-group">
+            <label for="d-safety">Safety Score (0 - 100) <span class="required">*</span></label>
+            <input type="number" id="d-safety" placeholder="e.g., 95" min="0" max="100" required>
+            <div class="error-msg" id="err-d-safety">Enter a score between 0 and 100.</div>
+          </div>
+          <div class="form-group">
+            <label for="d-status">Status <span class="required">*</span></label>
+            <select id="d-status" required>
+              <option value="Active">Active</option>
+              <option value="Off Duty">Off Duty</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-driver">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-driver">Save Driver</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Details Drawer/Modal -->
+  <div class="modal-overlay" id="details-modal">
+    <div class="modal-content details-content">
+      <div class="modal-header">
+        <h2 id="details-modal-title">Item Details</h2>
+        <button class="close-modal" id="close-details-modal">&times;</button>
+      </div>
+      <div class="details-body" id="details-modal-body">
+        <!-- Injected dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-close-details">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Dialog -->
+  <div class="modal-overlay confirm-overlay" id="confirm-modal">
+    <div class="modal-content confirm-content">
+      <div class="confirm-icon">
+        <i data-lucide="alert-triangle"></i>
+      </div>
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-message">This action cannot be undone.</p>
+      <div class="modal-footer confirm-footer">
+        <button type="button" class="btn btn-secondary" id="btn-confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-ok">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- App Script (type="module" to enable import) -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
