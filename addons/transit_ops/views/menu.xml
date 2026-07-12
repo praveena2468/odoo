@@ -1,24 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
+    <!-- Root Menu -->
     <menuitem id="transit_ops_root_menu"
               name="TransitOps"
               sequence="1"/>
 
+    <!-- Member 1 : Vehicle Registry -->
+    <menuitem id="transit_vehicle_menu"
+              name="Vehicle Registry"
+              parent="transit_ops_root_menu"
+              action="action_transit_vehicle"
+              sequence="1"/>
+
+    <!-- Member 4 : Maintenance -->
     <menuitem id="transit_maintenance_menu"
               name="Maintenance"
               parent="transit_ops_root_menu"
-              action="action_transit_maintenance"/>
+              action="action_transit_maintenance"
+              sequence="2"/>
 
+    <!-- Member 4 : Fuel Logs -->
     <menuitem id="transit_fuel_menu"
               name="Fuel Logs"
               parent="transit_ops_root_menu"
-              action="action_transit_fuel"/>
+              action="action_transit_fuel"
+              sequence="3"/>
 
+    <!-- Member 4 : Expenses -->
     <menuitem id="transit_expense_menu"
               name="Expenses"
               parent="transit_ops_root_menu"
-              action="action_transit_expense"/>
+              action="action_transit_expense"
+              sequence="4"/>
 
     <menuitem id="transit_driver_menu"
           name="Drivers"

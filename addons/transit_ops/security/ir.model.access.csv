@@ -2,4 +2,6 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_transit_maintenance,access.transit.maintenance,model_transit_maintenance,,1,1,1,1
 access_transit_fuel,access.transit.fuel,model_transit_fuel,,1,1,1,1
 access_transit_expense,access.transit.expense,model_transit_expense,,1,1,1,1
+
 access_transit_driver,access.transit.driver,model_transit_driver,,1,1,1,1
+access_transit_vehicle,access.transit.vehicle,model_transit_vehicle,,1,1,1,1
