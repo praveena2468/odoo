@@ -11,6 +11,7 @@
         'views/maintenance_views.xml',
         'views/fuel_views.xml',
         'views/expense_views.xml',
+        'views/driver_views.xml',
         'views/dashboard_views.xml',
     ],
     'installable': True,

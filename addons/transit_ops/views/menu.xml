@@ -20,4 +20,9 @@
               parent="transit_ops_root_menu"
               action="action_transit_expense"/>
 
+    <menuitem id="transit_driver_menu"
+          name="Drivers"
+          parent="transit_ops_root_menu"
+          action="action_transit_driver"/>
+
 </odoo>
