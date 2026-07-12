@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FleetLogix - Fleet & Trip Management Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i data-lucide="navigation"></i>
+        </div>
+        <div class="brand-name">
+          <h1>FleetLogix</h1>
+          <span>Control Center</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-tab="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </button>
+        <button class="nav-link" data-tab="trips">
+          <i data-lucide="milestone"></i>
+          <span>Trip Management</span>
+        </button>
+        <button class="nav-link" data-tab="fleet">
+          <i data-lucide="truck"></i>
+          <span>Fleet & Drivers</span>
+        </button>
+        <button class="nav-link" data-tab="maintenance">
+          <i data-lucide="wrench"></i>
+          <span>Maintenance</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">AD</div>
+          <div class="user-info">
+            <span class="user-name">Admin Portal</span>
+            <span class="user-role">Operations Lead</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="content-header">
+        <div class="header-title-area">
+          <h2 id="current-tab-title">Dashboard Overview</h2>
+          <p id="current-tab-subtitle">Real-time operations summary and quick actions</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="btn-quick-trip">
+            <i data-lucide="plus-circle"></i>
+            <span>New Trip</span>
+          </button>
+          <button class="btn btn-secondary" id="btn-quick-maintenance">
+            <i data-lucide="wrench"></i>
+            <span>Log Maintenance</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB: Overview -->
+      <section id="tab-overview" class="tab-panel active">
+        <!-- Stats Cards Grid -->
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon">
+              <i data-lucide="milestone"></i>
+            </div>
+            <div class="stat-details">
+              <span class="stat-label">Active Trips</span>
+              <span class="stat-number" id="stat-active-trips">0</span>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">
+              <i data-lucide="check-circle-2"></i>
+            </div>
+            <div class="stat-details">
+              <span class="stat-label">Available Vehicles</span>
+              <span class="stat-number" id="stat-avail-vehicles">0</span>
+            </div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-icon">
+              <i data-lucide="alert-triangle"></i>
+            </div>
+            <div class="stat-details">
+              <span class="stat-label">In Maintenance</span>
+              <span class="stat-number" id="stat-in-shop">0</span>
+            </div>
+          </div>
+          <div class="stat-card indigo">
+            <div class="stat-icon">
+              <i data-lucide="users"></i>
+            </div>
+            <div class="stat-details">
+              <span class="stat-label">Active Drivers</span>
+              <span class="stat-number" id="stat-active-drivers">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Widgets Section -->
+        <div class="dashboard-widgets">
+          <!-- Active Operations Widget -->
+          <div class="widget card">
+            <div class="card-header">
+              <h3>Current Active Trips</h3>
+              <button class="btn btn-text" onclick="app.switchTab('trips')">View All</button>
+            </div>
+            <div class="card-body">
+              <div class="activity-list" id="widget-active-trips">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Fleet Status Widget -->
+          <div class="widget card">
+            <div class="card-header">
+              <h3>Fleet Status Overview</h3>
+              <button class="btn btn-text" onclick="app.switchTab('fleet')">Manage Fleet</button>
+            </div>
+            <div class="card-body">
+              <div class="fleet-status-chart">
+                <div class="chart-bars">
+                  <div class="chart-bar-container">
+                    <span class="bar-label">Available</span>
+                    <div class="bar-track">
+                      <div id="chart-bar-available" class="bar-fill green" style="width: 0%;"></div>
+                    </div>
+                    <span class="bar-value" id="chart-val-available">0</span>
+                  </div>
+                  <div class="chart-bar-container">
+                    <span class="bar-label">On Trip</span>
+                    <div class="bar-track">
+                      <div id="chart-bar-ontrip" class="bar-fill blue" style="width: 0%;"></div>
+                    </div>
+                    <span class="bar-value" id="chart-val-ontrip">0</span>
+                  </div>
+                  <div class="chart-bar-container">
+                    <span class="bar-label">In Shop</span>
+                    <div class="bar-track">
+                      <div id="chart-bar-inshop" class="bar-fill amber" style="width: 0%;"></div>
+                    </div>
+                    <span class="bar-value" id="chart-val-inshop">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Trips -->
+      <section id="tab-trips" class="tab-panel">
+        <div class="panel-header-actions">
+          <div class="search-filter-bar">
+            <div class="search-input-wrapper">
+              <i data-lucide="search"></i>
+              <input type="text" id="trip-search" placeholder="Search trips by destination or source..." oninput="app.filterTrips()">
+            </div>
+            <select id="trip-filter-status" onchange="app.filterTrips()">
+              <option value="all">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btn-create-trip-tab">
+            <i data-lucide="plus-circle"></i>
+            <span>Create New Trip</span>
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Route</th>
+                <th>Vehicle / Capacity</th>
+                <th>Driver</th>
+                <th>Cargo Weight</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trips-table-body">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: Fleet & Drivers -->
+      <section id="tab-fleet" class="tab-panel">
+        <div class="fleet-layout">
+          <!-- Vehicles Section -->
+          <div class="fleet-section card">
+            <div class="card-header">
+              <h3>Vehicles Directory</h3>
+              <div class="badge-count" id="count-vehicles">0</div>
+            </div>
+            <div class="card-body">
+              <div class="grid-cards" id="vehicles-grid">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Drivers Section -->
+          <div class="fleet-section card">
+            <div class="card-header">
+              <h3>Drivers Directory</h3>
+              <div class="badge-count" id="count-drivers">0</div>
+            </div>
+            <div class="card-body">
+              <div class="grid-cards" id="drivers-grid">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Maintenance -->
+      <section id="tab-maintenance" class="tab-panel">
+        <div class="panel-header-actions">
+          <div class="search-filter-bar">
+            <div class="search-input-wrapper">
+              <i data-lucide="search"></i>
+              <input type="text" id="maintenance-search" placeholder="Search by vehicle or description..." oninput="app.filterMaintenance()">
+            </div>
+            <select id="maintenance-filter-status" onchange="app.filterMaintenance()">
+              <option value="all">All Records</option>
+              <option value="Active">In Shop</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btn-log-maintenance-tab">
+            <i data-lucide="wrench"></i>
+            <span>Log Maintenance</span>
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Vehicle</th>
+                <th>Scheduled Date</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="maintenance-table-body">
+              <!-- Injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SLIDE DRAWER: New Trip -->
+  <div id="drawer-trip" class="drawer-overlay">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2>Create New Trip</h2>
+        <button class="btn-close-drawer" id="btn-close-trip-drawer">&times;</button>
+      </div>
+      <form id="form-create-trip" class="drawer-form" onsubmit="app.handleTripSubmit(event)">
+        <div class="form-group">
+          <label for="trip-source">Source Location</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="map-pin" class="input-icon"></i>
+            <input type="text" id="trip-source" placeholder="e.g. New York Logistics Hub" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="trip-destination">Destination Location</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="navigation-2" class="input-icon"></i>
+            <input type="text" id="trip-destination" placeholder="e.g. Boston Distribution Center" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="trip-vehicle">Assign Vehicle</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="truck" class="input-icon"></i>
+            <select id="trip-vehicle" required onchange="app.handleVehicleSelectionChange()">
+              <option value="" disabled selected>Select an available vehicle...</option>
+              <!-- Options injected dynamically -->
+            </select>
+          </div>
+          <span class="input-hint" id="selected-vehicle-capacity-hint">Capacity: Select a vehicle</span>
+        </div>
+
+        <div class="form-group">
+          <label for="trip-driver">Assign Driver</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="user" class="input-icon"></i>
+            <select id="trip-driver" required>
+              <option value="" disabled selected>Select an available driver...</option>
+              <!-- Options injected dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="trip-weight">Cargo Weight (kg)</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="weight" class="input-icon"></i>
+            <input type="number" id="trip-weight" placeholder="e.g. 15000" min="1" required>
+          </div>
+        </div>
+
+        <div id="trip-validation-error" class="form-error-alert hidden">
+          <i data-lucide="alert-circle"></i>
+          <span id="trip-validation-error-text">Cargo exceeds vehicle capacity!</span>
+        </div>
+
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-trip-drawer">Cancel</button>
+          <button type="submit" class="btn btn-primary">Dispatch Trip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SLIDE DRAWER: Log Maintenance -->
+  <div id="drawer-maintenance" class="drawer-overlay">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h2>Schedule Maintenance</h2>
+        <button class="btn-close-drawer" id="btn-close-maintenance-drawer">&times;</button>
+      </div>
+      <form id="form-log-maintenance" class="drawer-form" onsubmit="app.handleMaintenanceSubmit(event)">
+        <div class="form-group">
+          <label for="maint-vehicle">Select Vehicle</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="truck" class="input-icon"></i>
+            <select id="maint-vehicle" required>
+              <option value="" disabled selected>Select vehicle...</option>
+              <!-- Options injected dynamically -->
+            </select>
+          </div>
+          <span class="input-hint">Note: Putting a vehicle in maintenance sets its status to 'In Shop' immediately.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="maint-date">Maintenance Date</label>
+          <div class="input-icon-wrapper">
+            <i data-lucide="calendar" class="input-icon"></i>
+            <input type="date" id="maint-date" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="maint-description">Work Description</label>
+          <textarea id="maint-description" placeholder="e.g. Standard 50,000 mile engine tune-up, replacing worn brake pads, checking transmission fluid levels..." rows="4" required></textarea>
+        </div>
+
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-maintenance-drawer">Cancel</button>
+          <button type="submit" class="btn btn-primary">Schedule & Put in Shop</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application script -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
